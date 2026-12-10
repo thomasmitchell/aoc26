@@ -82,7 +82,7 @@ impl GaussJordanMatrix {
         for row_idx in 0..num_calced_rows {
             //each row's first nonzero column should be left-er than any
             //following row's first nonzero column
-            (&mut matrix[row_idx..]).sort_by_key(|row| {
+            (&mut matrix[row_idx..]).sort_by_cached_key(|row| {
                 Self::first_nonzero_col_idx(row).unwrap_or(usize::MAX)
             });
 
