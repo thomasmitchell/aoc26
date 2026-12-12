@@ -8,6 +8,10 @@ pub trait LocInst {
     // every variable with their respective coefficient on the lhs,
     // and the relevant coordinate on the right hand side.
     fn equation(&self) -> GaussJordanEquation;
+
+    fn deps(&self) -> Vec<String>;
+    
+    fn label(&self) -> String;
 }
 
 pub struct LocInstAt {
@@ -30,6 +34,12 @@ impl LocInst for LocInstAt {
             (&self.point).into(),
         )
     }
+
+    fn deps(&self) -> Vec<String> {
+        return vec!()
+    }
+
+    fn label(&self) -> String { self.label.clone() }
 }
 
 pub struct LocInstFrom {
@@ -56,6 +66,12 @@ impl LocInst for LocInstFrom {
             (&self.vector).into(),
         )
     }
+
+    fn deps(&self) -> Vec<String> {
+        return vec!(self.ref_loc.clone())
+    }
+
+    fn label(&self) -> String { self.label.clone() }
 }
 
 pub struct LocInstBetween {
@@ -86,5 +102,11 @@ impl LocInst for LocInstBetween {
             vec!(0.0, 0.0),
         )
     }
+
+    fn deps(&self) -> Vec<String> {
+        return vec!(self.ref_loc1.clone(), self.ref_loc2.clone())
+    }
+
+    fn label(&self) -> String { self.label.clone() }
 }
 

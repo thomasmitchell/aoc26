@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::cmp;
 
 pub struct Coefficient {
     label: String,
@@ -56,11 +55,7 @@ impl GaussJordanMatrix {
     fn build_matrix(&mut self) -> Vec<Vec<f32>> {
         let mut matrix = Vec::new();
         for eq in self.equations.iter_mut() {
-            let mut row = Vec::new();
-            for _ in 0..self.keys.len() {
-                row.push(0.0);
-            }
-
+            let mut row = vec![0.0; self.keys.len()];
             row.append(&mut eq.rhs);
 
             for coeff in eq.lhs.iter_mut() {
@@ -76,8 +71,7 @@ impl GaussJordanMatrix {
     //this certainly has floating point precision bugs for the general case
     pub fn solve(&mut self) -> HashMap<String, Vec<f32>> {
         let mut matrix = self.build_matrix();
-        //handle overdetermined matrix
-        let num_calced_rows = cmp::min(matrix.len(), self.equations.len());
+        let num_calced_rows = self.equations.len();
 
         let mut col_idx = 0;
         for row_idx in 0..num_calced_rows {
@@ -154,8 +148,14 @@ impl GaussJordanMatrix {
         'outer: for row in matrix.iter() {
             col_idx = match self.first_nonzero_col_idx(row, col_idx) {
                 Some(col_idx) => col_idx,
-                None => { continue },
+                None => {
+                    continue
+                },
             };
+
+            if row[col_idx] != 1.0 {
+                continue
+            }
 
             for col in row.iter().take(row.len()-self.rhs_len).skip(col_idx+1) {
                 if *col != 0.0 {
